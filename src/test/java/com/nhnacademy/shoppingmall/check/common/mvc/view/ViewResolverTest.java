@@ -52,15 +52,15 @@ class ViewResolverTest {
         Assertions.assertAll(
                 ()->Assertions.assertEquals("/index.do",viewResolver.getRedirectUrl("redirect:/index.do")),
                 ()->Assertions.assertEquals("/login.do",viewResolver.getRedirectUrl("REDIRECT:/login.do")),
-                ()->Assertions.assertEquals("/admin/product/list.do", viewResolver.getRedirectUrl("ReDIrECT:/admin/product/list.do"))
+                ()->Assertions.assertEquals("/admin/products/list.do", viewResolver.getRedirectUrl("ReDIrECT:/admin/products/list.do"))
         );
     }
 
     @Test
     void getLayOut() {
         Assertions.assertAll(
-            ()->Assertions.assertEquals(ViewResolver.DEFAULT_ADMIN_LAYOUT, viewResolver.getLayOut("/admin/product/list")),
-            ()->Assertions.assertEquals(ViewResolver.DEFAULT_SHOP_LAYOUT, viewResolver.getLayOut("/mypage/product/list")),
+            ()->Assertions.assertEquals(ViewResolver.DEFAULT_ADMIN_LAYOUT, viewResolver.getLayOut("/admin/products/list")),
+            ()->Assertions.assertEquals(ViewResolver.DEFAULT_SHOP_LAYOUT, viewResolver.getLayOut("/mypage/products/list")),
             ()->Assertions.assertEquals(ViewResolver.DEFAULT_SHOP_LAYOUT, viewResolver.getLayOut("/main/index"))
         );
     }
