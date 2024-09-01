@@ -4,10 +4,6 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class User {
-    public enum Auth{
-        ROLE_ADMIN,ROLE_USER
-    }
-
     private String userId;
     private String userName;
     private String userPassword;
@@ -16,8 +12,7 @@ public class User {
     private int userPoint;
     private LocalDateTime createdAt;
     private LocalDateTime latestLoginAt;
-
-    public User (String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt ){
+    public User(String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt) {
         this.userId = userId;
         this.userName = userName;
         this.userPassword = userPassword;
@@ -25,7 +20,7 @@ public class User {
         this.userAuth = userAuth;
         this.userPoint = userPoint;
         this.createdAt = createdAt;
-        this.latestLoginAt=latestLoginAt;
+        this.latestLoginAt = latestLoginAt;
     }
 
     public String getUserId() {
@@ -36,20 +31,40 @@ public class User {
         return userName;
     }
 
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
     public String getUserPassword() {
         return userPassword;
+    }
+
+    public void setUserPassword(String userPassword) {
+        this.userPassword = userPassword;
     }
 
     public String getUserBirth() {
         return userBirth;
     }
 
+    public void setUserBirth(String userBirth) {
+        this.userBirth = userBirth;
+    }
+
     public Auth getUserAuth() {
         return userAuth;
     }
 
+    public void setUserAuth(Auth userAuth) {
+        this.userAuth = userAuth;
+    }
+
     public int getUserPoint() {
         return userPoint;
+    }
+
+    public void setUserPoint(int userPoint) {
+        this.userPoint = userPoint;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -58,26 +73,6 @@ public class User {
 
     public LocalDateTime getLatestLoginAt() {
         return latestLoginAt;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public void setUserPassword(String userPassword) {
-        this.userPassword = userPassword;
-    }
-
-    public void setUserBirth(String userBirth) {
-        this.userBirth = userBirth;
-    }
-
-    public void setUserAuth(Auth userAuth) {
-        this.userAuth = userAuth;
-    }
-
-    public void setUserPoint(int userPoint) {
-        this.userPoint = userPoint;
     }
 
     @Override
@@ -110,5 +105,9 @@ public class User {
                 ", createdAt=" + createdAt +
                 ", latestLoginAt=" + latestLoginAt +
                 '}';
+    }
+
+    public enum Auth {
+        ROLE_ADMIN, ROLE_USER
     }
 }

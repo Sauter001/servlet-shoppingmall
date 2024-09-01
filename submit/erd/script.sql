@@ -14,9 +14,9 @@ CREATE TABLE `users`
     `user_password`   varchar(200) NOT NULL,
     `user_birth`      varchar(8)   NOT NULL COMMENT '생년월일 : 19840503',
     `user_auth`       varchar(10)  NOT NULL COMMENT '권한: ROLE_ADMIN, ROLE_USER',
-    `user_point`      int      DEFAULT 1000000 COMMENT '기본 100만 포인트 제공',
-    `created_at`      datetime DEFAULT CURRENT_TIMESTAMP COMMENT '가입 일자',
-    `latest_login_at` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '마지막 로그인 일자'
+    `user_point`      int NOT NULL COMMENT '기본 100만 포인트 제공',
+    `created_at`      datetime NOT NULL COMMENT '가입 일자',
+    `latest_login_at` datetime NULL COMMENT '마지막 로그인 일자'
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '회원';
