@@ -15,7 +15,6 @@ public class DbConnectionThreadLocal {
     public static void initialize() {
         try {
             // connection pool에서 connectionThreadLocal에 connection을 할당합니다.
-            // 이를 통해 각 thread가 동기화 필요 없이 독립적으로 연결을 가짐
             Connection connection = DbUtils.getDataSource().getConnection();
             connectionThreadLocal.set(connection);
             // connectiond의 Isolation level을 READ_COMMITED를 설정 합니다.

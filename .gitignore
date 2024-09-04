@@ -40,3 +40,7 @@ build/
 /.idea/
 /mvnw
 /mvnw.cmd
+
+# etc
+/src/main/webapp/resources/products/detail_img/*
+/src/main/webapp/resources/products/thumbnails/*

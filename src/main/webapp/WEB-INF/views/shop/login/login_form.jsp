@@ -4,7 +4,7 @@
     <div class="p-2">
         <form method="post" action="/loginAction.do">
 
-            <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
+            <h1 class="h3 mb-3 fw-normal">로그인</h1>
 
             <div class="form-floating">
                 <input type="text" name="user_id" class="form-control" id="user_id" placeholder="회원 아이디" required>

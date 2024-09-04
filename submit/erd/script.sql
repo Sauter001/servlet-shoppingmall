@@ -36,6 +36,7 @@ CREATE TABLE products
     `product_id`    int PRIMARY KEY AUTO_INCREMENT,
     `price`         int                 NOT NULL COMMENT '상품 가격',
     `name`          varchar(100) UNIQUE NOT NULL COMMENT '상품명',
+    `description`   varchar(1000) NULL COMMENT '상품 설명',
     `thumbnail_img` varchar(100) COMMENT '썸네일 이미지 -> 파일명',
     `detail_img`    varchar(100)        NOT NULL COMMENT '상세 이미지 -> 파일명'
 ) ENGINE = InnoDB

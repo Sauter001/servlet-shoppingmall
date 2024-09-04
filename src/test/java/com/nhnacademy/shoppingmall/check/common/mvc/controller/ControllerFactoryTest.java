@@ -3,10 +3,9 @@ package com.nhnacademy.shoppingmall.check.common.mvc.controller;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.common.mvc.controller.ControllerFactory;
 import com.nhnacademy.shoppingmall.common.mvc.exception.ControllerNotFoundException;
-import com.nhnacademy.shoppingmall.controller.index.IndexController;
 import com.nhnacademy.shoppingmall.controller.auth.LoginController;
 import com.nhnacademy.shoppingmall.controller.auth.LoginPostController;
-
+import com.nhnacademy.shoppingmall.controller.index.IndexController;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,11 +15,8 @@ import org.junit.platform.commons.function.Try;
 import org.junit.platform.commons.util.ReflectionUtils;
 import org.mockito.Mockito;
 
-
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
-
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Set;
@@ -33,8 +29,8 @@ import java.util.stream.Stream;
 class ControllerFactoryTest {
     static final ControllerFactory controllerFactory = new ControllerFactory();
     static final ServletContext ctx = Mockito.mock(ServletContext.class);
-    static Set<Class<?>> classSet;
     static final HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
+    static Set<Class<?>> classSet;
 
     @BeforeAll
     static void setUp() {
@@ -42,20 +38,28 @@ class ControllerFactoryTest {
                 IndexController.class,
                 LoginController.class,
                 LoginPostController.class);
-        controllerFactory.initialize(classSet ,ctx);
+        controllerFactory.initialize(classSet, ctx);
+    }
+
+    private static Stream<Arguments> parmasForGetKey() {
+        return Stream.of(
+                Arguments.of("GET", "/index.do"),
+                Arguments.of("GET", "/login.do"),
+                Arguments.of("POST", "/loginAction.do")
+        );
     }
 
     @Test
     @Order(1)
     void initialize() throws Exception {
 
-        Try<Object> s =  ReflectionUtils.tryToReadFieldValue(ControllerFactory.class,"beanMap",controllerFactory);
-        ConcurrentMap<String,Object> beanMap = (ConcurrentMap<String, Object>) s.get();
+        Try<Object> s = ReflectionUtils.tryToReadFieldValue(ControllerFactory.class, "beanMap", controllerFactory);
+        ConcurrentMap<String, Object> beanMap = (ConcurrentMap<String, Object>) s.get();
         Assertions.assertAll(
-                ()->Assertions.assertEquals(3,beanMap.size()),
-                ()->Assertions.assertInstanceOf(IndexController.class,beanMap.get("GET-/index.do")),
-                ()->Assertions.assertInstanceOf(LoginController.class,beanMap.get("GET-/login.do")),
-                ()->Assertions.assertInstanceOf(LoginPostController.class,beanMap.get("POST-/loginAction.do"))
+                () -> Assertions.assertEquals(3, beanMap.size()),
+                () -> Assertions.assertInstanceOf(IndexController.class, beanMap.get("GET-/index.do")),
+                () -> Assertions.assertInstanceOf(LoginController.class, beanMap.get("GET-/login.do")),
+                () -> Assertions.assertInstanceOf(LoginPostController.class, beanMap.get("POST-/loginAction.do"))
         );
     }
 
@@ -73,16 +77,16 @@ class ControllerFactoryTest {
     @Order(3)
     @DisplayName("getController by Http Method and  serverPath")
     void getController_by_path_method() {
-        BaseController controller = (BaseController) controllerFactory.getController("GET","/index.do");
+        BaseController controller = (BaseController) controllerFactory.getController("GET", "/index.do");
         Assertions.assertInstanceOf(IndexController.class, controller);
     }
 
     @Test
     @Order(4)
     @DisplayName("controller not found")
-    void getController_not_found(){
-        Throwable throwable = Assertions.assertThrows(ControllerNotFoundException.class,()->controllerFactory.getController("GET","/index.jsp") );
-        log.debug("error:{}",throwable.getMessage());
+    void getController_not_found() {
+        Throwable throwable = Assertions.assertThrows(ControllerNotFoundException.class, () -> controllerFactory.getController("GET", "/index.jsp"));
+        log.debug("error:{}", throwable.getMessage());
     }
 
     @ParameterizedTest(name = "method:{0}, path:{1}")
@@ -90,29 +94,20 @@ class ControllerFactoryTest {
     @DisplayName("getKey")
     void getKey(String paramMethod, String paramPath) throws Exception {
 
-        Method method = ControllerFactory.class.getDeclaredMethod("getKey", String.class,String.class );
+        Method method = ControllerFactory.class.getDeclaredMethod("getKey", String.class, String.class);
         method.setAccessible(true);
-        String key = (String) method.invoke(controllerFactory,paramMethod,paramPath);
-        Assertions.assertEquals(String.format("%s-%s",paramMethod,paramPath),key);
+        String key = (String) method.invoke(controllerFactory, paramMethod, paramPath);
+        Assertions.assertEquals(String.format("%s-%s", paramMethod, paramPath), key);
     }
-
 
     @ParameterizedTest(name = "key={0}-{1}")
     @MethodSource("parmasForGetKey")
     @DisplayName("getBean")
     void getBean(String paramMethod, String paramPath) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
-        Method method = ControllerFactory.class.getDeclaredMethod("getBean", String.class );
+        Method method = ControllerFactory.class.getDeclaredMethod("getBean", String.class);
         method.setAccessible(true);
-        BaseController controller = (BaseController) method.invoke(controllerFactory,String.format("%s-%s",paramMethod,paramPath));
+        BaseController controller = (BaseController) method.invoke(controllerFactory, String.format("%s-%s", paramMethod, paramPath));
         Assertions.assertNotNull(controller);
-    }
-
-    private static Stream<Arguments> parmasForGetKey(){
-        return Stream.of(
-                Arguments.of("GET", "/index.do"),
-                Arguments.of("GET", "/login.do"),
-                Arguments.of("POST", "/loginAction.do")
-        );
     }
 
 }

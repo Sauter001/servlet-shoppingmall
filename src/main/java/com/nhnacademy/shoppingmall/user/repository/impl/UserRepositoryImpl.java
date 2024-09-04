@@ -94,7 +94,6 @@ public class UserRepositoryImpl implements UserRepository {
             preparedStatement.setString(4, user.getUserBirth());
             preparedStatement.setString(5, user.getUserAuth().name());
             preparedStatement.setInt(6, user.getUserPoint());
-            Timestamp.valueOf(user.getCreatedAt());
             preparedStatement.setTimestamp(7, Timestamp.valueOf(user.getCreatedAt()));
             preparedStatement.setTimestamp(8, Objects.isNull(user.getLatestLoginAt()) ? null : Timestamp.valueOf(user.getLatestLoginAt()));
 
