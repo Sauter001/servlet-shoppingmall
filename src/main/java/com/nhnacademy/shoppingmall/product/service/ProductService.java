@@ -19,6 +19,8 @@ public interface ProductService {
 
     void putProductInCategory(int productId, int categoryId);
 
+    void deleteProductInCategory(int productId, int categoryId);
+
     void deleteProduct(int productId);
 
 

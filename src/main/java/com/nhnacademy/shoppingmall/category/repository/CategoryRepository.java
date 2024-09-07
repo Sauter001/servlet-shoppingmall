@@ -20,4 +20,6 @@ public interface CategoryRepository {
     int update(Category category);
 
     int countByCategoryId(int categoryId);
+
+    int countByCategoryName(String categoryName);
 }

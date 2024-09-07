@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <div class="container-fluid">
     <h1>Admin page</h1>
     <hr>
@@ -9,31 +10,59 @@
             <a class="btn btn-success btn-lg" style="width: 100%" href="/admin/register.do">상품 추가</a>
         </div>
         <div class="col col-lg-6">
-            <a class="btn btn-danger btn-lg" style="width: 100%">상품 삭제</a>
+            <a class="btn btn-danger btn-lg" style="width: 100%" onclick="submitProductsToDelete()">상품 삭제</a>
         </div>
     </div>
-    <div class="row mt-4">
-        <c:choose>
-            <c:when test="${empty productList}">
-                <div class="col-12 text-center">
-                    <p class="fs-2">상품이 없습니다</p>
-                </div>
-            </c:when>
-            <c:otherwise>
-                <c:forEach var="product" items="${productList}" varStatus="status">
-                    <div class="col-lg-4 col-md-6 mb-4">
-                        <div class="card h-100">
-                            <img class="card-img-top" src="images/${product.thumbnail}" alt="${product.name}">
-                            <div class="card-body">
-                                <h4 class="card-title">${product.name}</h4>
-                                <h5>${product.price}원</h5>
-                                <!-- 수정 버튼 추가 -->
-                                <a href="/admin/edit.do?id=${product.product_id}" class="btn btn-primary">수정</a>
+    <form id="product-form" action="/admin/delete.do" method="post">
+        <div class="row mt-4">
+            <c:choose>
+                <c:when test="${empty productList}">
+                    <div class="col-12 text-center">
+                        <p class="fs-2">상품이 없습니다</p>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <%--
+                    Tomcat server.xml에
+                    <Context docBase="[이미지 저장 경로]" path="/images" reloadable="true"/>
+                    지정 후 재배포 필요
+                    --%>
+                    <c:forEach var="product" items="${productList}" varStatus="status">
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="card h-100">
+                                <img class="card-img-top"
+                                     src="${empty product.thumbnailImg ? '/resources/no-image.png' :
+                                     '/images/products/thumbnails/' += product.thumbnailImg}"
+                                     alt="${product.name}">
+                                <div class="card-body">
+                                    <h4 class="card-title">${product.name}</h4>
+                                    <h5 class="text-right"><b>${product.price}원</b></h5>
+                                    <!-- 수정 버튼 추가 -->
+                                    <a href="/admin/edit.do?id=${product.productId}" class="btn btn-primary">수정</a>
+                                    <input class="ms-4" type="checkbox" name="to_delete"
+                                           id="to_delete_${product.productId}" value="${product.productId}">
+                                    <label for="to_delete_${product.productId}">삭제</label>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </c:forEach>
-            </c:otherwise>
-        </c:choose>
-    </div>
+                    </c:forEach>
+
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </form>
 </div>
+
+<script>
+    const submitProductsToDelete = () => {
+        const form = document.getElementById("product-form");
+        const checkedBoxes = document.querySelectorAll('input[name="to_delete"]:checked');
+
+        if (checkedBoxes.length === 0) {
+            alert("하나 이상의 옵션을 선택하세요.");
+            return; // 체크박스가 선택되지 않았다면, 함수 종료
+        }
+
+        form.submit();
+    };
+</script>

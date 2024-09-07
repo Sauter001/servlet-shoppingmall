@@ -14,9 +14,9 @@ CREATE TABLE `users`
     `user_password`   varchar(200) NOT NULL,
     `user_birth`      varchar(8)   NOT NULL COMMENT '생년월일 : 19840503',
     `user_auth`       varchar(10)  NOT NULL COMMENT '권한: ROLE_ADMIN, ROLE_USER',
-    `user_point`      int NOT NULL COMMENT '기본 100만 포인트 제공',
-    `created_at`      datetime NOT NULL COMMENT '가입 일자',
-    `latest_login_at` datetime NULL COMMENT '마지막 로그인 일자'
+    `user_point`      int          NOT NULL COMMENT '기본 100만 포인트 제공',
+    `created_at`      datetime     NOT NULL COMMENT '가입 일자',
+    `latest_login_at` datetime     NULL COMMENT '마지막 로그인 일자'
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '회원';
@@ -25,7 +25,8 @@ CREATE TABLE addresses
 (
     `address_id`     int AUTO_INCREMENT COMMENT '주소 ID',
     `user_id`        varchar(50)  NOT NULL COMMENT '사용자 id',
-    `address_detail` varchar(100) NOT NULL COMMENT '실주소명',
+    `address`        varchar(100) NOT NULL COMMENT '실주소명',
+    `address_detail` varchar(50)  NULL COMMENT '상세 주소명',
     PRIMARY KEY (`address_id`, `user_id`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
@@ -36,7 +37,7 @@ CREATE TABLE products
     `product_id`    int PRIMARY KEY AUTO_INCREMENT,
     `price`         int                 NOT NULL COMMENT '상품 가격',
     `name`          varchar(100) UNIQUE NOT NULL COMMENT '상품명',
-    `description`   varchar(1000) NULL COMMENT '상품 설명',
+    `description`   varchar(1000)       NULL COMMENT '상품 설명',
     `thumbnail_img` varchar(100) COMMENT '썸네일 이미지 -> 파일명',
     `detail_img`    varchar(100)        NOT NULL COMMENT '상세 이미지 -> 파일명'
 ) ENGINE = InnoDB
@@ -92,23 +93,25 @@ CREATE TABLE `point_history`
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '포인트 내역';
 
+# 상품과 사용자는 삭제될 수 있음 고려
+
 ALTER TABLE addresses
-    ADD FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);
+    ADD FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
 
 ALTER TABLE `product_category`
-    ADD FOREIGN KEY (`product_id`) REFERENCES products (`product_id`);
+    ADD FOREIGN KEY (`product_id`) REFERENCES products (`product_id`) ON DELETE CASCADE;
 
 ALTER TABLE `product_category`
-    ADD FOREIGN KEY (`category_id`) REFERENCES `category` (`category_id`);
+    ADD FOREIGN KEY (`category_id`) REFERENCES `category` (`category_id`) ON DELETE CASCADE;
 
 ALTER TABLE orders
-    ADD FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);
+    ADD FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
 
 ALTER TABLE ordered_items
-    ADD FOREIGN KEY (`order_id`) REFERENCES orders (`order_id`);
+    ADD FOREIGN KEY (`order_id`) REFERENCES orders (`order_id`) ON DELETE CASCADE;
 
 ALTER TABLE ordered_items
-    ADD FOREIGN KEY (`ordered_item_id`) REFERENCES products (`product_id`);
+    ADD FOREIGN KEY (`ordered_item_id`) REFERENCES products (`product_id`) ON DELETE CASCADE;
 
 ALTER TABLE `point_history`
     ADD FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`);

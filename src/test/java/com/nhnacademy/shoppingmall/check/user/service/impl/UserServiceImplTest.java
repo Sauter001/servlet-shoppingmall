@@ -61,12 +61,13 @@ class UserServiceImplTest {
     @DisplayName("save user -aready exist user")
     void saveUser_exist() {
         Mockito.when(userRepository.countByUserId(anyString())).thenReturn(1);
-        Throwable throwable = Assertions.assertThrows(UserAlreadyExistsException.class, () -> userService.saveUser(testUser));
+        Throwable throwable = Assertions.assertThrows(UserAlreadyExistsException.class,
+                                                      () -> userService.saveUser(testUser));
         log.debug("error:{}", throwable.getMessage());
     }
 
     @Test
-    @DisplayName("update user")
+    @DisplayName("updateByAddressId user")
     void updateUser() {
         Mockito.when(userRepository.countByUserId(anyString())).thenReturn(1);
         Mockito.when(userRepository.update(testUser)).thenReturn(1);
@@ -105,11 +106,13 @@ class UserServiceImplTest {
     @DisplayName("login fail")
     void doLogin_fail() {
         Mockito.when(userRepository.findByUserIdAndUserPassword(anyString(), anyString())).thenReturn(Optional.empty());
-        Assertions.assertThrows(UserNotFoundException.class, () -> userService.doLogin(testUser.getUserId(), testUser.getUserPassword()));
+        Assertions.assertThrows(UserNotFoundException.class, () -> userService.doLogin(testUser.getUserId(),
+                                                                                       testUser.getUserPassword()));
         Mockito.verify(userRepository, Mockito.times(1)).findByUserIdAndUserPassword(anyString(), anyString());
     }
 
-    User testUser = testUser = new User("nhnacademy-test-user", "nhn아카데미", "nhnacademy-test-password", "19900505", User.Auth.ROLE_USER, 100_0000, LocalDateTime.now(), LocalDateTime.now());
+    User testUser = testUser = new User("nhnacademy-test-user", "nhn아카데미", "nhnacademy-test-password", "19900505",
+                                        User.Auth.ROLE_USER, 100_0000, LocalDateTime.now(), LocalDateTime.now());
 
 
 }

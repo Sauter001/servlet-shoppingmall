@@ -44,3 +44,4 @@ build/
 # etc
 /src/main/webapp/resources/products/detail_img/*
 /src/main/webapp/resources/products/thumbnails/*
+/src/main/resources/products

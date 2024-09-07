@@ -163,8 +163,10 @@ public class ProductServiceTest {
         Mockito.when(productRepository.countByProductId(testProduct.getProductId())).thenReturn(1);
 
         // 카테고리 추가 시 예외 발생 확인
-        Assertions.assertThrows(CategoryNotFoundException.class,
-                () -> productService.putProductInCategory(testProduct.getProductId(), 1));
+        Assertions.assertThrows(
+                CategoryNotFoundException.class,
+                () -> productService.putProductInCategory(testProduct.getProductId(), 1)
+        );
     }
 
     @Test
@@ -208,5 +210,24 @@ public class ProductServiceTest {
             productService.deleteProduct(testProduct.getProductId());
         });
         log.debug("error:{}", throwable.getMessage());
+    }
+
+    @Test
+    @DisplayName("상품의 카테고리 삭제")
+    void deleteProductInCategory() {
+        List<Category> mockCategories = List.of(
+                new Category(1, "라면"),
+                new Category(2, "식품")
+        );
+        Mockito.when(productRepository.findCategoriesOfProduct(testProduct.getProductId())).thenReturn(mockCategories);
+        Mockito.when(productRepository.countByProductId(testProduct.getProductId())).thenReturn(1);
+        Mockito.when(categoryRepository.countByCategoryId(1)).thenReturn(1);
+        productService.deleteProductInCategory(testProduct.getProductId(), 1);
+
+        List<Category> afterCategory = List.of(new Category(2, "식품"));
+        Mockito.when(productRepository.findCategoriesOfProduct(testProduct.getProductId())).thenReturn(afterCategory);
+
+        Assertions.assertEquals(1, afterCategory.size());
+        Assertions.assertEquals("식품", afterCategory.get(0).getCategoryName());
     }
 }

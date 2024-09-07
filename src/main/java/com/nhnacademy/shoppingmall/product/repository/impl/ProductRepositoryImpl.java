@@ -3,7 +3,6 @@ package com.nhnacademy.shoppingmall.product.repository.impl;
 import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.product.domain.Product;
-import com.nhnacademy.shoppingmall.product.exception.ProductNotInCategoryException;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,7 +31,8 @@ public class ProductRepositoryImpl implements ProductRepository {
                             resultSet.getString(3),
                             resultSet.getString(4),
                             Objects.nonNull(resultSet.getString(5)) ? resultSet.getString(5) : null,
-                            resultSet.getString(6));
+                            resultSet.getString(6)
+                    );
                     return Optional.of(product);
                 }
             }
@@ -57,7 +57,8 @@ public class ProductRepositoryImpl implements ProductRepository {
                             resultSet.getString(3),
                             resultSet.getString(4),
                             Objects.nonNull(resultSet.getString(5)) ? resultSet.getString(5) : null,
-                            resultSet.getString(6));
+                            resultSet.getString(6)
+                    );
                     products.add(product);
                 }
             }
@@ -106,7 +107,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             preparedStatement.setInt(1, product.getPrice());
             preparedStatement.setString(2, product.getName());
             preparedStatement.setString(3, Objects.nonNull(product.getDescription()) ? product.getDescription() : null);
-            preparedStatement.setString(4, product.getThumbNailImg());
+            preparedStatement.setString(4, product.getThumbnailImg());
             preparedStatement.setString(5, product.getDetailImg());
 
             int affectedRows = preparedStatement.executeUpdate();
@@ -145,6 +146,22 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
+    public int deleteProductInCategory(int productId, int categoryId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "DELETE FROM product_category WHERE product_id = ? AND category_id = ?"
+        )) {
+            preparedStatement.setInt(1, productId);
+            preparedStatement.setInt(2, categoryId);
+
+            return preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
     public int deleteByProductId(int productId) {
         Connection connection = DbConnectionThreadLocal.getConnection();
 
@@ -170,7 +187,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             preparedStatement.setInt(1, product.getPrice());
             preparedStatement.setString(2, product.getName());
             preparedStatement.setString(3, product.getDescription());
-            preparedStatement.setString(4, product.getThumbNailImg());
+            preparedStatement.setString(4, product.getThumbnailImg());
             preparedStatement.setString(5, product.getDetailImg());
             preparedStatement.setInt(6, product.getProductId());
             return preparedStatement.executeUpdate();

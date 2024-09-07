@@ -1,4 +1,4 @@
-package com.nhnacademy.shoppingmall.category.impl;
+package com.nhnacademy.shoppingmall.category.repository.impl;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.category.repository.CategoryRepository;
@@ -37,7 +37,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         Connection connection = DbConnectionThreadLocal.getConnection();
 
         try (PreparedStatement preparedStatement = connection.prepareStatement(
-                "SELECT * FROM categories"
+                "SELECT * FROM category"
         )) {
             List<Category> categories = new ArrayList<>();
             try (ResultSet resultSet = preparedStatement.executeQuery();) {
@@ -60,6 +60,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
                         "FROM products p JOIN product_category pc ON p.product_id = pc.product_id " +
                         "WHERE pc.category_id = ?"
         )) {
+            preparedStatement.setInt(1, categoryId);
             List<Product> products = new ArrayList<>();
             try (ResultSet resultSet = preparedStatement.executeQuery();) {
                 while (resultSet.next()) {
@@ -148,6 +149,27 @@ public class CategoryRepositoryImpl implements CategoryRepository {
                 "SELECT COUNT(*) cnt FROM category WHERE category_id = ?"
         )) {
             preparedStatement.setInt(1, categoryId);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    count = resultSet.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return count;
+    }
+
+    @Override
+    public int countByCategoryName(String categoryName) {
+        int count = 0;
+        // userId와 일치하는 회원의 count를 반환합니다.
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT COUNT(*) cnt FROM category WHERE category_name = ?"
+        )) {
+            preparedStatement.setString(1, categoryName);
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 if (resultSet.next()) {
                     count = resultSet.getInt(1);

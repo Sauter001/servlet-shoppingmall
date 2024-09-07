@@ -24,7 +24,8 @@ class UserRepositoryImplTest {
     @BeforeEach
     void setUp() throws SQLException {
         DbConnectionThreadLocal.initialize();
-        testUser = new User("nhnacademy-test-user", "nhn아카데미", "nhnacademy-test-password", "19900505", User.Auth.ROLE_USER, 100_0000, LocalDateTime.now(), null);
+        testUser = new User("nhnacademy-test-user", "nhn아카데미", "nhnacademy-test-password", "19900505",
+                            User.Auth.ROLE_USER, 100_0000, LocalDateTime.now(), null);
         userRepository.save(testUser);
     }
 
@@ -38,7 +39,8 @@ class UserRepositoryImplTest {
     @Order(1)
     @DisplayName("로그인: user 조회 by userId and userPassword")
     void findByUserIdAndUserPassword() {
-        Optional<User> userOptional = userRepository.findByUserIdAndUserPassword(testUser.getUserId(), testUser.getUserPassword());
+        Optional<User> userOptional = userRepository.findByUserIdAndUserPassword(testUser.getUserId(),
+                                                                                 testUser.getUserPassword());
         Assertions.assertEquals(testUser, userOptional.get());
     }
 
@@ -66,7 +68,8 @@ class UserRepositoryImplTest {
     @Order(4)
     @DisplayName("user 등록")
     void save() {
-        User newUser = new User("nhnacademy-test-user2", "nhn아카데미2", "nhnacademy-test-password2", "19900502", User.Auth.ROLE_USER, 100_0000, LocalDateTime.now(), null);
+        User newUser = new User("nhnacademy-test-user2", "nhn아카데미2", "nhnacademy-test-password2", "19900502",
+                                User.Auth.ROLE_USER, 100_0000, LocalDateTime.now(), null);
         int result = userRepository.save(newUser);
         Assertions.assertAll(
                 () -> Assertions.assertEquals(1, result),
@@ -116,7 +119,7 @@ class UserRepositoryImplTest {
 
     @Test
     @Order(8)
-    @DisplayName("최근 로그인시간 update")
+    @DisplayName("최근 로그인시간 updateByAddressId")
     void updateLatestLoginAtByUserId() {
         int result = userRepository.updateLatestLoginAtByUserId(testUser.getUserId(), LocalDateTime.now());
         Assertions.assertEquals(1, result);

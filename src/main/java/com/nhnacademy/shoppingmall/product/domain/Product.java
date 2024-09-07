@@ -12,6 +12,6 @@ public class Product {
     private int price;
     private String name;
     private String description;
-    private String thumbNailImg;
+    private String thumbnailImg;
     private String detailImg;
 }

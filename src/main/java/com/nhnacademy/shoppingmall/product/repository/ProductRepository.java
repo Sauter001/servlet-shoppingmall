@@ -17,6 +17,8 @@ public interface ProductRepository {
 
     int putProductInCategory(int productId, int categoryId);
 
+    int deleteProductInCategory(int productId, int categoryId);
+
     int deleteByProductId(int productId);
 
     int update(Product product);

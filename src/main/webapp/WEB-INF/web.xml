@@ -13,13 +13,13 @@
     </filter-mapping>
 
     <filter-mapping>
-        <filter-name>WelcomePageFilter</filter-name>
-        <url-pattern>/</url-pattern>
+        <filter-name>LoginCheckFilter</filter-name>
+        <url-pattern>/mypage/*</url-pattern>
     </filter-mapping>
 
     <filter-mapping>
-        <filter-name>LoginCheckFilter</filter-name>
-        <url-pattern>/mypage/*</url-pattern>
+        <filter-name>WelcomePageFilter</filter-name>
+        <url-pattern>/</url-pattern>
     </filter-mapping>
 
     <filter-mapping>

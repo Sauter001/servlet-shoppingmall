@@ -4,7 +4,7 @@
 
 * 요청될 때마다 Command 객체를 생성하고 해당요청을 Command 객체에 맵핑해야 합니다.
 
-[source, java]
+[source,java]
 ----
 private Command resolveCommand(String servletPath, String method){
    Command command = null;
@@ -14,9 +14,9 @@ private Command resolveCommand(String servletPath, String method){
         command = new StudentViewController();
     }else if("/student/delete.do".equals(servletPath) && "POST".equalsIgnoreCase(method) ){
         command = new StudentDeleteController();
-    }else if("/student/update.do".equals(servletPath) && "GET".equalsIgnoreCase(method) ){
+    }else if("/student/updateByAddressId.do".equals(servletPath) && "GET".equalsIgnoreCase(method) ){
         command = new StudentUpdateFormController();
-    }else if("/student/update.do".equals(servletPath) && "POST".equalsIgnoreCase(method) ){
+    }else if("/student/updateByAddressId.do".equals(servletPath) && "POST".equalsIgnoreCase(method) ){
         command = new StudentUpdateController();
     }else if("/student/register.do".equals(servletPath) && "GET".equalsIgnoreCase(method) ){
         command = new StudentRegisterFormController();
@@ -57,14 +57,14 @@ include::../../src/main/java/com/nhnacademy/shoppingmall/controller/index/IndexC
 
 * link:../../src/main/java/com/nhnacademy/shoppingmall/common/mvc/controller/ControllerFactory.java[ControllerFactory.java]의 todo를 구현합니다.
 
-
 [source,java]
 ----
 include::../../src/main/java/com/nhnacademy/shoppingmall/common/mvc/controller/ControllerFactory.java[]
 ----
 
 == Test Code
-*  link:../../src/test/java/com/nhnacademy/shoppingmall/check/common/mvc/controller/ControllerFactoryTest.java[ControllerFactoryTest.java] Test Code를 통과해야 합니다.
+
+* link:../../src/test/java/com/nhnacademy/shoppingmall/check/common/mvc/controller/ControllerFactoryTest.java[ControllerFactoryTest.java] Test Code를 통과해야 합니다.
 
 [source,java]
 ----

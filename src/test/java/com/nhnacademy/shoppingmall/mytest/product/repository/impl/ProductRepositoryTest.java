@@ -1,8 +1,8 @@
 package com.nhnacademy.shoppingmall.mytest.product.repository.impl;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
-import com.nhnacademy.shoppingmall.category.impl.CategoryRepositoryImpl;
 import com.nhnacademy.shoppingmall.category.repository.CategoryRepository;
+import com.nhnacademy.shoppingmall.category.repository.impl.CategoryRepositoryImpl;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
@@ -54,10 +54,10 @@ public class ProductRepositoryTest {
     @Order(1)
     @DisplayName("상품명으로 상품 찾기")
     void findByProductId() {
-        Optional<Product> productOptional = productRepository.findByProductId(testProduct1.getProductId());
+        Optional<Product> productOptional = productRepository.findByProductId(testProduct2.getProductId());
         System.out.println(productOptional.orElse(null));
 
-        assertEquals(testProduct1, productOptional.get());
+        assertEquals(testProduct2, productOptional.get());
     }
 
     @Test
@@ -94,7 +94,7 @@ public class ProductRepositoryTest {
     @DisplayName("중복 데이터 추가")
     void save_dup() {
         Throwable throwable = assertThrows(RuntimeException.class, () -> {
-            productRepository.save(testProduct1);
+            productRepository.save(testProduct2);
         });
         assertTrue(throwable.getMessage().contains(SQLIntegrityConstraintViolationException.class.getName()));
         log.debug("errorMessage:{}", throwable.getMessage());
@@ -116,10 +116,10 @@ public class ProductRepositoryTest {
     @Order(7)
     @DisplayName("상품명 기준으로 삭제")
     void deleteByProductName() {
-        int result = productRepository.deleteByProductId(testProduct1.getProductId());
+        int result = productRepository.deleteByProductId(testProduct2.getProductId());
         assertAll(
                 () -> Assertions.assertEquals(1, result),
-                () -> assertFalse(productRepository.findByProductId(testProduct1.getProductId()).isPresent())
+                () -> assertFalse(productRepository.findByProductId(testProduct2.getProductId()).isPresent())
         );
     }
 
@@ -134,7 +134,10 @@ public class ProductRepositoryTest {
         int result = productRepository.update(testProduct2);
         assertAll(
                 () -> Assertions.assertEquals(1, result),
-                () -> Assertions.assertEquals(testProduct2, productRepository.findByProductId(testProduct2.getProductId()).get())
+                () -> Assertions.assertEquals(
+                        testProduct2,
+                        productRepository.findByProductId(testProduct2.getProductId()).get()
+                )
         );
     }
 
@@ -145,8 +148,10 @@ public class ProductRepositoryTest {
         Category category = new Category(0, "전자제품");
         categoryRepository.save(category);
         productRepository.putProductInCategory(testProduct1.getProductId(), category.getCategoryId());
-        assertEquals(productRepository.findCategoriesOfProduct(testProduct1.getProductId()).get(0).getCategoryId(),
-                category.getCategoryId());
+        assertEquals(
+                productRepository.findCategoriesOfProduct(testProduct1.getProductId()).get(0).getCategoryId(),
+                category.getCategoryId()
+        );
     }
 
     @Test
@@ -154,5 +159,20 @@ public class ProductRepositoryTest {
     @DisplayName("해당 상품명의 개수 조회")
     void countByProductName() {
         assertEquals(1, productRepository.countByProductName("신라면"));
+    }
+
+    @Test
+    @Order(11)
+    @DisplayName("카테고리에 해당하는 상품 삭제")
+    void deleteProductInCategory() {
+        List<Category> beforeCategoryList = productRepository.findCategoriesOfProduct(testProduct2.getProductId());
+        int result = productRepository.deleteProductInCategory(testProduct2.getProductId(), category1.getCategoryId());
+        assertAll(
+                () -> Assertions.assertEquals(1, result),
+                () -> assertEquals(
+                        beforeCategoryList.size() - 1,
+                        productRepository.findCategoriesOfProduct(testProduct2.getProductId()).size()
+                )
+        );
     }
 }

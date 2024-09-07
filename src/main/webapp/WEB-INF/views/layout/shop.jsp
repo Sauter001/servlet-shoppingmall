@@ -32,7 +32,9 @@
 
                 <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
                     <li><a href="/index.do" class="nav-link px-2 text-secondary">Home</a></li>
-                    <li><a href="#" class="nav-link px-2 text-white">마이페이지</a></li>
+                    <li><a href="/mypage/profile.do${empty sessionScope.user_id ? '' : '?id=' += sessionScope.user_id}"
+                           class="nav-link px-2 text-white">마이페이지
+                    </a></li>
                 </ul>
 
                 <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3">
@@ -41,10 +43,14 @@
                 </form>
 
                 <c:set var="isLogged" value="${empty sessionScope.user_id}"/>
+                <a class="btn btn-light me-2" href="/cart.do">🛒</a>
                 <div class="text-end">
                     <a class="btn btn-outline-light me-2" href="${isLogged ?  "/login.do" : "/logout.do"}">${isLogged ?
                             "로그인" : "로그아웃"}</a>
                     <a class="btn btn-warning" href="signup.do">회원가입</a>
+                    <c:if test="${not empty sessionScope.user_role && sessionScope.user_role eq 'ROLE_ADMIN'}">
+                        <a class="btn btn-light" href="/admin/main.do">관리자</a>
+                    </c:if>
                 </div>
             </div>
         </div>

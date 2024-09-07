@@ -8,7 +8,6 @@ import com.nhnacademy.shoppingmall.product.exception.ProductAlreadyExistsExcepti
 import com.nhnacademy.shoppingmall.product.exception.ProductNotFoundException;
 import com.nhnacademy.shoppingmall.product.exception.ProductNotInCategoryException;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
-import com.nhnacademy.shoppingmall.product.repository.impl.ProductRepositoryImpl;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 
 import java.util.List;
@@ -87,6 +86,19 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productRepository.putProductInCategory(productId, categoryId);
+    }
+
+    @Override
+    public void deleteProductInCategory(int productId, int categoryId) {
+        if (productRepository.countByProductId(productId) == 0) {
+            throw new ProductNotFoundException(productId);
+        }
+
+        if (categoryRepository.countByCategoryId(categoryId) == 0) {
+            throw new CategoryNotFoundException(categoryId);
+        }
+
+        productRepository.deleteProductInCategory(productId, categoryId);
     }
 
     @Override
