@@ -11,6 +11,7 @@ import com.nhnacademy.shoppingmall.product.service.impl.ProductServiceImpl;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @RequestMapping(value = "/product.do")
@@ -22,6 +23,11 @@ public class ProductInfoController implements BaseController {
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
+        if (Objects.isNull(req.getParameter("id"))) {
+            // 상품 id가 없으면 메인 화면으로 redirect
+            return "redirect:/index.do";
+        }
+
         int productId = Integer.parseInt(req.getParameter("id"));
         Product product = productService.getProduct(productId);
         String[] categoryNameList =

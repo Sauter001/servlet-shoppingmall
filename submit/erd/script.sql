@@ -61,12 +61,15 @@ CREATE TABLE `category`
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '카테고리';
 
+-- 배송 주소 정보는 사용자가 주소를 삭제해도 유지됨 고려
 CREATE TABLE orders
 (
-    `order_id`     int PRIMARY KEY AUTO_INCREMENT,
-    `user_id`      varchar(50) NOT NULL COMMENT '주문한 사용자의 ID',
-    `order_date`   datetime    NOT NULL COMMENT '주문일자',
-    `total_amount` int         NOT NULL COMMENT '주문 상품의 총 가격'
+    `order_id`       int PRIMARY KEY AUTO_INCREMENT,
+    `user_id`        varchar(50)  NOT NULL COMMENT '주문한 사용자의 ID',
+    `order_date`     datetime     NOT NULL COMMENT '주문일자',
+    `total_amount`   int          NOT NULL COMMENT '주문 상품의 총 가격',
+    `address`        varchar(100) NOT NULL COMMENT '배송 주소',
+    `address_detail` varchar(50)  NULL COMMENT '배송 상세 주소'
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT = '사용자 주문';
@@ -106,6 +109,7 @@ ALTER TABLE `product_category`
 
 ALTER TABLE orders
     ADD FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
+ALTER TABLE orders;
 
 ALTER TABLE ordered_items
     ADD FOREIGN KEY (`order_id`) REFERENCES orders (`order_id`) ON DELETE CASCADE;

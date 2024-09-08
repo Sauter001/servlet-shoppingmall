@@ -8,11 +8,13 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor
-@EqualsAndHashCode
+@EqualsAndHashCode(exclude = "orderDate")
 @ToString
 public class Order {
     private int orderId;
-    private User user;
+    private String userId;
     private LocalDateTime orderDate;
     private int totalAmount;
+    private String address;
+    private String addressDetail;
 }

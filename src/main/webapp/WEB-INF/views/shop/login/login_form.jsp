@@ -1,3 +1,4 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" trimDirectiveWhitespaces="true" session="false" %>
 
 <div style="margin: auto; width: 400px;">
@@ -12,7 +13,8 @@
             </div>
 
             <div class="form-floating">
-                <input type="password" name="user_password" class="form-control" id="user_password" placeholder="비밀번호" required>
+                <input type="password" name="user_password" class="form-control" id="user_password" placeholder="비밀번호"
+                       required>
                 <label for="user_password">비밀번호</label>
             </div>
 
@@ -23,3 +25,9 @@
         </form>
     </div>
 </div>
+<script>
+    <c:if test="${param.islogin eq '0'}">
+    alert("로그인 후 이용 가능한 서비스입니다.");
+    window.location.href = "/login.do";
+    </c:if>
+</script>

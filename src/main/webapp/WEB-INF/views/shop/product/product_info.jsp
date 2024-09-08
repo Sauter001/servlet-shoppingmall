@@ -28,7 +28,7 @@
                 <div class="d-flex flex-row align-item-center">
                     <div class="mx-2">
                         <label for="i-quantity" class="mb-1">수량</label>
-                        <input type="number" class="form-control" value="1" name="quantity" id="i-quantity">
+                        <input type="number" class="form-control" value="1" min="1" name="quantity" id="i-quantity">
                     </div>
                     <div class="mx-2 flex-grow-1">
                         <input type="submit" class="btn btn-lg btn-success p-3" style="width: 100%"
