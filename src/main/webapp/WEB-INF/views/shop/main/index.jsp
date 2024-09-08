@@ -10,6 +10,28 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <h1 class="my-4 text-center">NHN Academy Shoppingmall 🛒</h1>
 <div class="container-fluid">
+    <h2>최근 본 상품</h2>
+    <hr/>
+    <div class="row mb-3">
+        <c:forEach var="p" items="${recent}">
+            <div class="col-lg-2">
+                <a href="/product.do?id=${p.productId}" style="text-decoration: none; color: black">
+                    <div class="card shadow-sm">
+                        <img class="card-img-top"
+                             src="${empty p.thumbnailImg ? '/resources/no-image.png' :
+                                     '/images/products/thumbnails/' += p.thumbnailImg}"
+                             alt="${p.name}">
+                        <div class="card-body">
+                            <h4 class="card-title">${p.name}</h4>
+                            <h5 class="text-right"><b><fmt:formatNumber value="${p.price}"/> 원</b></h5>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </c:forEach>
+    </div>
+</div>
+<div class="container-fluid">
     <div class="row mb-3">
         <div class="col">
             <a class="btn btn-outline-dark" href="/index.do"

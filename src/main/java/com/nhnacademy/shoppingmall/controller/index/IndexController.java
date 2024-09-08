@@ -14,8 +14,11 @@ import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.product.service.impl.ProductServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -59,11 +62,29 @@ public class IndexController implements BaseController {
                     productPage.getContent().stream().filter(p -> p.getName().contains(keyword)).collect(Collectors.toList());
         }
 
+        // 최근 상품 표시를 위해 쿠키 정보 가져오기
+        // 상품ID.상품ID. ... 구조
+        String recentProducts = null;
+        for (Cookie cookie : req.getCookies()) {
+            if (cookie.getName().equals("recent")) {
+                recentProducts = cookie.getValue();
+            }
+        }
+
+        List<Product> recentProductList = new ArrayList<>();
+        if (Objects.nonNull(recentProducts)) {
+            int[] recentProductIdArr = Arrays.stream(recentProducts.split("\\.")).mapToInt(Integer::parseInt).toArray();
+            for (int p : recentProductIdArr) {
+                recentProductList.add(productService.getProduct(p));
+            }
+        }
+
         List<Category> categoryList = categoryService.getAllCategories();
         log.debug("category list: {}", categoryList.toString());
         req.setAttribute("productList", productList);
         req.setAttribute("totalPages", totalPages);
         req.setAttribute("categoryList", categoryList);
+        req.setAttribute("recent", recentProductList);
 
         return "shop/main/index";
     }
