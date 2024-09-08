@@ -12,8 +12,7 @@ import com.nhnacademy.shoppingmall.product.service.impl.ProductServiceImpl;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -61,8 +60,12 @@ public class ProductInfoController implements BaseController {
             }
 
             // 상품 수가 5개 넘으면 가장 앞의 것을 제거
-            if (recentProducts.split("\\.").length > 5) {
-                recentProducts = recentProducts.substring(2);
+            String[] recentProductsArray = recentProducts.split("\\.");
+            if (recentProductsArray.length > 5) {
+                String[] result = Arrays.copyOfRange(recentProductsArray, 1,
+                                                     recentProductsArray.length
+                );
+                recentProducts = String.join(".", result);
             }
         }
 
