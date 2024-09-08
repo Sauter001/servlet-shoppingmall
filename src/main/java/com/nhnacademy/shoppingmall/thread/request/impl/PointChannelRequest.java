@@ -20,7 +20,7 @@ public class PointChannelRequest extends ChannelRequest {
     private final int amount;
     private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
     private final PointHistoryService pointHistoryService =
-            new PointHistoryServiceImpl(new PointHistoryRepositoryImpl());
+            new PointHistoryServiceImpl(new PointHistoryRepositoryImpl(), new UserRepositoryImpl());
 
     public PointChannelRequest(String userId, int amount) {
         this.userId = userId;
@@ -38,11 +38,12 @@ public class PointChannelRequest extends ChannelRequest {
 
             if (amount > 0) {
                 // 포인트 적립값이 양수인 경우
-                user.setUserPoint(user.getUserPoint() + (int) (amount * 0.1)); // 10% 적립
+                int accumulatedPoint = (int) (amount * 0.1);
+                user.setUserPoint(user.getUserPoint() + accumulatedPoint); // 10% 적립
                 userService.updateUser(user);
 
                 // point history 기록
-                PointHistory history = new PointHistory(0, userId, amount, "적립", LocalDateTime.now());
+                PointHistory history = new PointHistory(0, userId, accumulatedPoint, "적립", LocalDateTime.now());
                 pointHistoryService.savePointHistory(history);
             }
         } catch (Exception e) {

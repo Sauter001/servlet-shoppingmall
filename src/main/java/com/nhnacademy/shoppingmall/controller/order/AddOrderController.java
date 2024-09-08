@@ -115,6 +115,7 @@ public class AddOrderController implements BaseController {
             if (Objects.nonNull(session.getAttribute("cart"))) {
                 Cart cart = (Cart) session.getAttribute("cart");
                 cart.clear();
+                session.setAttribute("cart", cart);
             }
 
             // 처리 후 주문 확인을 위한 마이 페이지로 이동

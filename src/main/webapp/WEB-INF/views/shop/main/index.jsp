@@ -9,6 +9,16 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <h1 class="my-4 text-center">NHN Academy Shoppingmall 🛒</h1>
+<div class="container-fluid">
+    <div class="row">
+        <c:forEach var="c" items="${categoryList}">
+            <div class="col">
+                <a class="btn btn-outline-dark" href="/index.do?c=${c.categoryId}"
+                   style="width: 100%">${c.categoryName}</a>
+            </div>
+        </c:forEach>
+    </div>
+</div>
 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
     <c:choose>
         <c:when test="${empty productList}">

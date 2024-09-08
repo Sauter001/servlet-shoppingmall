@@ -1,12 +1,15 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -20,7 +23,8 @@ public class UserRepositoryImpl implements UserRepository {
           SQL Injection이 발생 코드 -> SQL Injection이 발생하지 않도록 수정.
          */
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and user_password = ?";
+        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, " +
+                "latest_login_at from users where user_id = ? and user_password = ?";
 
         log.debug("sql: {}", sql);
 
@@ -36,8 +40,10 @@ public class UserRepositoryImpl implements UserRepository {
                             rs.getString("user_birth"),
                             User.Auth.valueOf(rs.getString("user_auth")),
                             rs.getInt("user_point"),
-                            Objects.nonNull(rs.getTimestamp("created_at")) ? rs.getTimestamp("created_at").toLocalDateTime() : null,
-                            Objects.nonNull(rs.getTimestamp("latest_login_at")) ? rs.getTimestamp("latest_login_at").toLocalDateTime() : null
+                            Objects.nonNull(rs.getTimestamp("created_at")) ?
+                                    rs.getTimestamp("created_at").toLocalDateTime() : null,
+                            Objects.nonNull(rs.getTimestamp("latest_login_at")) ?
+                                    rs.getTimestamp("latest_login_at").toLocalDateTime() : null
                     );
                     return Optional.of(user);
                 }
@@ -67,8 +73,10 @@ public class UserRepositoryImpl implements UserRepository {
                             rs.getString("user_birth"),
                             User.Auth.valueOf(rs.getString("user_auth")),
                             rs.getInt("user_point"),
-                            Objects.nonNull(rs.getTimestamp("created_at")) ? rs.getTimestamp("created_at").toLocalDateTime() : null,
-                            Objects.nonNull(rs.getTimestamp("latest_login_at")) ? rs.getTimestamp("latest_login_at").toLocalDateTime() : null
+                            Objects.nonNull(rs.getTimestamp("created_at")) ?
+                                    rs.getTimestamp("created_at").toLocalDateTime() : null,
+                            Objects.nonNull(rs.getTimestamp("latest_login_at")) ?
+                                    rs.getTimestamp("latest_login_at").toLocalDateTime() : null
                     );
                     return Optional.of(user);
                 }
@@ -95,7 +103,8 @@ public class UserRepositoryImpl implements UserRepository {
             preparedStatement.setString(5, user.getUserAuth().name());
             preparedStatement.setInt(6, user.getUserPoint());
             preparedStatement.setTimestamp(7, Timestamp.valueOf(user.getCreatedAt()));
-            preparedStatement.setTimestamp(8, Objects.isNull(user.getLatestLoginAt()) ? null : Timestamp.valueOf(user.getLatestLoginAt()));
+            preparedStatement.setTimestamp(8, Objects.isNull(user.getLatestLoginAt()) ? null :
+                    Timestamp.valueOf(user.getLatestLoginAt()));
 
             return preparedStatement.executeUpdate();
         } catch (SQLException e) {
@@ -177,4 +186,60 @@ public class UserRepositoryImpl implements UserRepository {
         return count;
     }
 
+    @Override
+    public long totalCountByRole(User.Auth auth) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT COUNT(*) FROM users WHERE user_auth = ?"
+        )) {
+            preparedStatement.setString(1, auth.name());
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0L;
+    }
+
+    @Override
+    public Page<User> findAllByRole(int page, int pageSize, User.Auth auth) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        long totalCount = totalCountByRole(auth);
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT * FROM users WHERE user_auth = ? " +
+                        "ORDER BY created_at DESC " +
+                        "LIMIT ?, ?"
+        )) {
+            preparedStatement.setString(1, auth.name());
+            preparedStatement.setInt(2, (page - 1) * pageSize);
+            preparedStatement.setInt(3, pageSize);
+
+            List<User> users = new ArrayList<>();
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    User user = new User(
+                            resultSet.getString(1),
+                            resultSet.getString(2),
+                            resultSet.getString(3),
+                            resultSet.getString(4),
+                            User.Auth.valueOf(resultSet.getString(5)),
+                            resultSet.getInt(6),
+                            resultSet.getTimestamp(7).toLocalDateTime(),
+                            Objects.isNull(resultSet.getTimestamp(8)) ? null :
+                                    resultSet.getTimestamp(8).toLocalDateTime()
+                    );
+                    users.add(user);
+                }
+            }
+            log.debug("Point History: {}", users);
+            return new Page<>(users, totalCount);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

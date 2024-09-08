@@ -10,7 +10,9 @@ public interface PointHistoryRepository {
 
     Optional<PointHistory> findByHistoryId(int historyId);
 
-    long totalCount();
+    int countByHistoryId(int historyId);
+
+    long totalCountOfUserId(String userId);
 
     Page<PointHistory> findAllByUserId(int page, int pageSize, String userId);
 }

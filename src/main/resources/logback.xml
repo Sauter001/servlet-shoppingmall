@@ -21,7 +21,7 @@
     </logger>
 
     <!-- 루트 로거 설정: 기본적으로 ERROR 이상 로그를 콘솔에 출력 -->
-    <root level="ERROR">
+    <root level="DEBUG">
         <appender-ref ref="STDOUT"/>
     </root>
 </configuration>
