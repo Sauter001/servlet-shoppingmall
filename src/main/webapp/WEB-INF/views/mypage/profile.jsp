@@ -42,6 +42,21 @@
             <div class="col-lg-6 mt-3">
                 <h2>주소</h2>
                 <hr/>
+                <div class="row mb-3">
+                    <form method="post" action="/add/address.do" id="address-form">
+                        <h4>주소 추가</h4>
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" name="address" id="i-address" placeholder="주소">
+                            <label for="i-address">주소</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" name="address_detail" id="i-address-detail"
+                                   placeholder="상세 주소">
+                            <label for="i-address-detail">상세 주소</label>
+                        </div>
+                        <input class="form-control btn-primary" type="submit" value="주소 등록">
+                    </form>
+                </div>
                 <div class="row mb-3 overflow-auto" style="height: 400px">
                     <%-- 주소 리스트 --%>
                     <c:choose>
@@ -83,25 +98,15 @@
                     </c:choose>
 
                 </div>
-                <div class="row">
-                    <form method="post" action="/add/address.do" id="address-form">
-                        <h4>주소 추가</h4>
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" name="address" id="i-address" placeholder="주소">
-                            <label for="i-address">주소</label>
-                        </div>
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control" name="address_detail" id="i-address-detail"
-                                   placeholder="상세 주소">
-                            <label for="i-address-detail">상세 주소</label>
-                        </div>
-                        <input class="form-control btn-primary" type="submit" value="주소 등록">
-                    </form>
-                </div>
             </div>
             <%-- 주문 정보 --%>
             <div class="col-lg-6 mt-3">
                 <h2>주문 정보</h2>
+                <hr/>
+            </div>
+
+            <div class="col-lg-6 mt-3">
+                <h2>포인트 적립 내역</h2>
                 <hr/>
             </div>
         </div>

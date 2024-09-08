@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.product.service.impl;
 import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.category.exception.CategoryNotFoundException;
 import com.nhnacademy.shoppingmall.category.repository.CategoryRepository;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.exception.ProductAlreadyExistsException;
 import com.nhnacademy.shoppingmall.product.exception.ProductNotFoundException;
@@ -108,5 +109,25 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productRepository.deleteByProductId(productId);
+    }
+
+    @Override
+    public Page<Product> findAll(int page, int pageSize) {
+        // page size는 1 이상이어야 함
+        if (pageSize < 1) {
+            throw new IllegalArgumentException("page 크기는 1 이상이어야 합니다: " + pageSize);
+        }
+
+        return productRepository.findAll(page, pageSize);
+    }
+
+    @Override
+    public Page<Product> findAllByCategoryId(int page, int pageSize, int categoryId) {
+        // page size는 1 이상이어야 함
+        if (pageSize < 1) {
+            throw new IllegalArgumentException("page 크기는 1 이상이어야 합니다: " + pageSize);
+        }
+
+        return productRepository.findAllByCategoryId(page, pageSize, categoryId);
     }
 }

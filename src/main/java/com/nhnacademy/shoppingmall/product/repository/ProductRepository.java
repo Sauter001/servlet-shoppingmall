@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.product.repository;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 
 import java.util.List;
@@ -26,4 +27,12 @@ public interface ProductRepository {
     int countByProductId(int productId);
 
     int countByProductName(String productName);
+
+    long totalCount();
+
+    long totalCountByCategory(int categoryId);
+
+    Page<Product> findAll(int page, int pageSize);
+
+    Page<Product> findAllByCategoryId(int page, int pageSize, int categoryId);
 }

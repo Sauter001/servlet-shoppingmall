@@ -45,6 +45,10 @@ public class PointChannelRequest extends ChannelRequest {
                 // point history 기록
                 PointHistory history = new PointHistory(0, userId, accumulatedPoint, "적립", LocalDateTime.now());
                 pointHistoryService.savePointHistory(history);
+            } else {
+                // 사용한 point history 기록
+                PointHistory history = new PointHistory(0, userId, amount, "사용", LocalDateTime.now());
+                pointHistoryService.savePointHistory(history);
             }
         } catch (Exception e) {
             log.error(e.getMessage());

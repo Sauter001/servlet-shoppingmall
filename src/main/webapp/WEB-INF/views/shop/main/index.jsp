@@ -10,7 +10,11 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <h1 class="my-4 text-center">NHN Academy Shoppingmall 🛒</h1>
 <div class="container-fluid">
-    <div class="row">
+    <div class="row mb-3">
+        <div class="col">
+            <a class="btn btn-outline-dark" href="/index.do"
+               style="width: 100%">전체</a>
+        </div>
         <c:forEach var="c" items="${categoryList}">
             <div class="col">
                 <a class="btn btn-outline-dark" href="/index.do?c=${c.categoryId}"
@@ -50,5 +54,19 @@
             </c:forEach>
         </c:otherwise>
     </c:choose>
-
+</div>
+<div class="row">
+    <nav>
+        <ul class="pagination d-flex justify-content-center">
+            <c:forEach var="p" begin="1" end="${totalPages}">
+                <li class="page-item ${p eq param.page ? 'active' : ''}">
+                    <a class="page-link"
+                       href="/index.do?page=${p}${empty param.c ? '' : '&c=' += param.c}${empty param.q ? '' : '&q='
+                       += param.q}">
+                            ${p}
+                    </a>
+                </li>
+            </c:forEach>
+        </ul>
+    </nav>
 </div>

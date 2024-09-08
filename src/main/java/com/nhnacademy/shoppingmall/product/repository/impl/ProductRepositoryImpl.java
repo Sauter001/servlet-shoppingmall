@@ -2,8 +2,10 @@ package com.nhnacademy.shoppingmall.product.repository.impl;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+import com.nhnacademy.shoppingmall.user.domain.User;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
@@ -236,5 +238,112 @@ public class ProductRepositoryImpl implements ProductRepository {
         }
 
         return count;
+    }
+
+    @Override
+    public long totalCount() {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT COUNT(*) FROM products"
+        )) {
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0L;
+    }
+
+    @Override
+    public long totalCountByCategory(int categoryId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT COUNT(*) FROM products p JOIN product_category pc ON p.product_id = pc.product_id " +
+                        "WHERE pc.category_id = ?"
+        )) {
+            preparedStatement.setInt(1, categoryId);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0L;
+    }
+
+    @Override
+    public Page<Product> findAll(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        long totalCount = totalCount();
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT * FROM products " +
+                        "ORDER BY name " +
+                        "LIMIT ?, ?"
+        )) {
+            preparedStatement.setInt(1, (page - 1) * pageSize);
+            preparedStatement.setInt(2, pageSize);
+
+            List<Product> products = new ArrayList<>();
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    Product product = new Product(
+                            resultSet.getInt(1),
+                            resultSet.getInt(2),
+                            resultSet.getString(3),
+                            resultSet.getString(4),
+                            resultSet.getString(5),
+                            resultSet.getString(6)
+                    );
+                    products.add(product);
+                }
+            }
+            return new Page<>(products, totalCount);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Page<Product> findAllByCategoryId(int page, int pageSize, int categoryId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        long totalCount = totalCountByCategory(categoryId);
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT * FROM products p JOIN product_category pc ON " +
+                        "p.product_id = pc.product_id " +
+                        "WHERE pc.category_id = ? " +
+                        "ORDER BY p.name " +
+                        "LIMIT ?, ?"
+        )) {
+            preparedStatement.setInt(1, categoryId);
+            preparedStatement.setInt(2, (page - 1) * pageSize);
+            preparedStatement.setInt(3, pageSize);
+
+            List<Product> products = new ArrayList<>();
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    Product product = new Product(
+                            resultSet.getInt(1),
+                            resultSet.getInt(2),
+                            resultSet.getString(3),
+                            resultSet.getString(4),
+                            resultSet.getString(5),
+                            resultSet.getString(6)
+                    );
+                    products.add(product);
+                }
+            }
+            return new Page<>(products, totalCount);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

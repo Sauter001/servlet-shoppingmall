@@ -109,6 +109,7 @@ public class AddOrderController implements BaseController {
 
             // 포인트 적립 수행
             RequestChannel requestChannel = (RequestChannel) req.getServletContext().getAttribute("request_channel");
+            requestChannel.addRequest(new PointChannelRequest(userId, -totalAmount));
             requestChannel.addRequest(new PointChannelRequest(userId, totalAmount));
 
             // 주문 처리 후 장바구니 초기화

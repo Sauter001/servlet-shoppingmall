@@ -21,6 +21,7 @@
                     </div>
                 </div>
             </c:forEach>
+            <!-- pagination -->
             <nav>
                 <ul class="pagination">
                     <c:forEach var="p" begin="1" end="${totalUserPages}">

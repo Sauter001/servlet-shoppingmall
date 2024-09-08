@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.product.service;
 
 import com.nhnacademy.shoppingmall.category.domain.Category;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 
 import java.util.List;
@@ -23,5 +24,7 @@ public interface ProductService {
 
     void deleteProduct(int productId);
 
+    Page<Product> findAll(int page, int pageSize);
 
+    Page<Product> findAllByCategoryId(int page, int pageSize, int categoryId);
 }

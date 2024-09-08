@@ -17,7 +17,6 @@ import java.util.stream.Stream;
 @Slf4j
 public class UserRepositoryPaginationTest {
     UserRepository userRepository = new UserRepositoryImpl();
-    User testUser;
 
     @BeforeEach
     void init() {
@@ -46,9 +45,9 @@ public class UserRepositoryPaginationTest {
 
     @ParameterizedTest(name = "{index} page {0}, rows{1}")
     @MethodSource("paginationArguments")
-    void testFindAllByRoleWithPagination(int page, int rows) {
+    void findAllByRole(int page, int rows) {
         int pageSize = 10;
-        User.Auth role = User.Auth.ROLE_USER;
+        User.Auth role = User.Auth.ROLE_ADMIN;
 
         Page<User> resultPage = userRepository.findAllByRole(page, pageSize, role);
 
