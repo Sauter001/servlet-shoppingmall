@@ -6,6 +6,12 @@ import com.nhnacademy.shoppingmall.address.service.AddressService;
 import com.nhnacademy.shoppingmall.address.service.impl.AddressServiceImpl;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.common.util.PageUtil;
+import com.nhnacademy.shoppingmall.point.domain.PointHistory;
+import com.nhnacademy.shoppingmall.point.repository.impl.PointHistoryRepositoryImpl;
+import com.nhnacademy.shoppingmall.point.service.PointHistoryService;
+import com.nhnacademy.shoppingmall.point.service.impl.PointHistoryServiceImpl;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -24,6 +30,8 @@ public class MyPageController implements BaseController {
             new AddressRepositoryImpl(),
             new UserRepositoryImpl()
     );
+    private final PointHistoryService pointHistoryService =
+            new PointHistoryServiceImpl(new PointHistoryRepositoryImpl(), new UserRepositoryImpl());
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
@@ -39,9 +47,24 @@ public class MyPageController implements BaseController {
                 DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 HH시 mm분 ss초")
         );
         List<Address> addressList = addressService.getAddressesByUserId(user.getUserId());
+
+        // 포인트 적립 정보
+        int pointPage = 1;
+        if (Objects.nonNull(req.getParameter("point_page"))) {
+            pointPage = Integer.parseInt(req.getParameter("point_page"));
+        }
+        Page<PointHistory> pointHistoryPage = pointHistoryService.getPageOfHistory(
+                pointPage,
+                PageUtil.PAGE_SIZE,
+                user.getUserId()
+        );
+        int totalPointPages = PageUtil.getPagesByTotalCount(pointHistoryPage.getTotalCount());
+
         req.setAttribute("user", user);
         req.setAttribute("latestLoginAt", formattedLatestLoginAt);
         req.setAttribute("addressList", addressList);
+        req.setAttribute("pointHistoryList", pointHistoryPage.getContent());
+        req.setAttribute("totalPointPages", totalPointPages);
 
         return "/mypage/profile";
     }

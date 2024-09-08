@@ -108,6 +108,46 @@
             <div class="col-lg-6 mt-3">
                 <h2>포인트 적립 내역</h2>
                 <hr/>
+                <div class="row mb-3">
+                    <c:forEach items="${pointHistoryList}" var="p">
+                        <div class="col-lg-6 col-md-12">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <b>${p.description}</b>
+                                </div>
+                                <div class="card-body">
+                                    <span
+                                            class="${p.amount > 0 ? 'text-success' : 'text-danger'}">
+                                            ${p.amount > 0 ? '+' : ''}${p.amount}</span>
+                                </div>
+                                <div class="card-footer">
+                                    <fmt:parseDate
+                                            value="${p.recordDate}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDateTime"
+                                            type="both"/>
+                                    <fmt:formatDate pattern="yyyy년 MM월 dd일 HH:mm:ss" value="${parsedDateTime}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </c:forEach>
+                </div>
+                <div class="row mb-3">
+                    <nav>
+                        <ul class="pagination d-flex justify-content-center">
+                            <c:forEach var="p" begin="1" end="${totalPointPages}">
+                                <li class="page-item ${p eq param.point_page ? 'active' : ''}">
+                                    <c:url var="pointUrl" value="/mypage/profile.do" scope="request">
+                                        <c:param name="id" value="${user.userId}"/>
+                                        <c:param name="point_page" value="${p}"/>
+                                    </c:url>
+                                    <a class="page-link"
+                                       href="${pointUrl}">
+                                            ${p}
+                                    </a>
+                                </li>
+                            </c:forEach>
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </div>
         <hr/>
