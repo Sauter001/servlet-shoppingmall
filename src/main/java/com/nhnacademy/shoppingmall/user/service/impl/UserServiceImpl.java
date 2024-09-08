@@ -60,7 +60,15 @@ public class UserServiceImpl implements UserService {
         Optional<User> userOptional = userRepository.findByUserIdAndUserPassword(userId, userPassword);
 
         if (userOptional.isPresent()) {
-            userRepository.updateLatestLoginAtByUserId(userId, LocalDateTime.now());
+            // 당일 처음 접속인 경우 10000 포인트 지급
+            User user = userOptional.get();
+            LocalDateTime now = LocalDateTime.now();
+
+            if (user.getLatestLoginAt().toLocalDate().isBefore(now.toLocalDate())) {
+                user.setUserPoint(user.getUserPoint() + 10000);
+                userRepository.update(user);
+            }
+            userRepository.updateLatestLoginAtByUserId(userId, now);
             return userOptional.get();
         } else {
             throw new UserNotFoundException(userId);
