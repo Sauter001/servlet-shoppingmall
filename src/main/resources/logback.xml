@@ -1,0 +1,27 @@
+<configuration>
+    <!-- 기본적으로 console에 로그 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File appender: 오류 로그만 기록할 파일 지정 -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.FileAppender">
+        <file>logs/error.log</file>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- PointChannelRequest 클래스의 ERROR 레벨만 파일에 기록 -->
+    <logger name="com.nhnacademy.shoppingmall.thread.request.impl.PointChannelRequest" level="ERROR"
+            additivity="false">
+        <appender-ref ref="ERROR_FILE"/>
+    </logger>
+
+    <!-- 루트 로거 설정: 기본적으로 ERROR 이상 로그를 콘솔에 출력 -->
+    <root level="ERROR">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>
