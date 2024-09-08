@@ -1,15 +1,17 @@
 package com.nhnacademy.shoppingmall.order.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.order.domain.Order;
-import com.nhnacademy.shoppingmall.order.domain.OrderItem;
 import com.nhnacademy.shoppingmall.order.repository.OrderRepository;
+import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public int save(Order order) {
@@ -108,7 +110,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public int countByOrderId(int orderId) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        int count  = 0;
+        int count = 0;
 
         try (PreparedStatement preparedStatement = connection.prepareStatement(
                 "SELECT COUNT(*) " +
@@ -127,5 +129,59 @@ public class OrderRepositoryImpl implements OrderRepository {
         }
 
         return count;
+    }
+
+    @Override
+    public long totalCountOfUserId(String userId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT COUNT(*) FROM orders WHERE user_id = ?"
+        )) {
+            preparedStatement.setString(1, userId);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 0L;
+    }
+
+    @Override
+    public Page<Order> findAllOrdersByUserId(int page, int pageSize, String userId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        long totalCount = totalCountOfUserId(userId);
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(
+                "SELECT * FROM orders WHERE user_id = ? " +
+                        "ORDER BY order_date DESC " +
+                        "LIMIT ?, ?"
+        )) {
+            preparedStatement.setString(1, userId);
+            preparedStatement.setInt(2, (page - 1) * pageSize);
+            preparedStatement.setInt(3, pageSize);
+
+            List<Order> orders = new ArrayList<>();
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    Order order = new Order(
+                            resultSet.getInt(1),
+                            resultSet.getString(2),
+                            resultSet.getTimestamp(3).toLocalDateTime(),
+                            resultSet.getInt(4),
+                            resultSet.getString(5),
+                            resultSet.getString(6)
+                    );
+                    orders.add(order);
+                }
+            }
+            log.debug("Orders: {}", orders);
+            return new Page<>(orders, totalCount);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

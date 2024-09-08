@@ -103,6 +103,81 @@
             <div class="col-lg-6 mt-3">
                 <h2>주문 정보</h2>
                 <hr/>
+                <c:forEach var="o" items="${orderList}">
+                    <div class="col-lg-12 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4><b>${o.totalAmount}</b> 원</h4>
+                                <fmt:parseDate
+                                        value="${o.orderDate}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDateTime"
+                                        type="both"/>
+                                주문일: <fmt:formatDate pattern="yyyy년 MM월 dd일 HH:mm:ss" value="${parsedDateTime}"/>
+                            </div>
+                            <div class="card-body">
+                                <div class="accordion" id="accordion-${o.orderId}">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="order-header-${o.orderId}">
+                                            <button class="accordion-button collapsed" type="button"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#collapseOne-${o.orderId}" aria-expanded="false"
+                                                    aria-controls="collapseOne-${o.orderId}">
+                                                <strong>주문 정보</strong>
+                                            </button>
+                                        </h2>
+                                        <div id="collapseOne-${o.orderId}" class="accordion-collapse collapse"
+                                             aria-labelledby="order-header-${o.orderId}"
+                                             data-bs-parent="#accordion-${o.orderId}">
+                                            <div class="accordion-body">
+                                                <c:set var="products" value="${orderProductMap[o.orderId]}"/>
+                                                <c:set var="orders" value="${orderItemMap[o.orderId]}"/>
+                                                <c:forEach var="p" items="${products}" varStatus="status">
+                                                    <div class="row">
+                                                        <div class="col-lg-2">
+                                                            <img src="/images/products/thumbnails/${p.thumbnailImg}"
+                                                                 alt="${p.name}" style="width: 100%"/>
+                                                        </div>
+                                                        <div class="col-lg-10">
+                                                            <h5>${p.name}</h5>
+                                                            <p class="me-5"><strong><fmt:formatNumber
+                                                                    value="${orders[status.index].price /
+                                                                    orders[status.index].quantity}"/>
+                                                                원</strong></p>
+                                                            <p>${orders[status.index].quantity} 개</p>
+                                                        </div>
+                                                    </div>
+                                                </c:forEach>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                배송지: ${o.address} ${o.addressDetail}
+                            </div>
+                        </div>
+                    </div>
+                </c:forEach>
+                <div class="row mb-3">
+                    <nav>
+                        <ul class="pagination d-flex justify-content-center">
+                            <c:forEach var="p" begin="1" end="${totalOrderPages}">
+                                <li class="page-item ${p eq param.order_page ? 'active' : ''}">
+                                    <c:url var="orderUrl" value="/mypage/profile.do" scope="request">
+                                        <c:param name="id" value="${user.userId}"/>
+                                        <c:if test="${not empty param.point_page}">
+                                            <c:param name="point_page" value="${param.point_page}"/>
+                                        </c:if>
+                                        <c:param name="order_page" value="${p}"/>
+                                    </c:url>
+                                    <a class="page-link"
+                                       href="${orderUrl}">
+                                            ${p}
+                                    </a>
+                                </li>
+                            </c:forEach>
+                        </ul>
+                    </nav>
+                </div>
             </div>
 
             <div class="col-lg-6 mt-3">
@@ -138,6 +213,9 @@
                                     <c:url var="pointUrl" value="/mypage/profile.do" scope="request">
                                         <c:param name="id" value="${user.userId}"/>
                                         <c:param name="point_page" value="${p}"/>
+                                        <c:if test="${not empty param.order_page}">
+                                            <c:param name="order_page" value="${param.order_page}"/>
+                                        </c:if>
                                     </c:url>
                                     <a class="page-link"
                                        href="${pointUrl}">

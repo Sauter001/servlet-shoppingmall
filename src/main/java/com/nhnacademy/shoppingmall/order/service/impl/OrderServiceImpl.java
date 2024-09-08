@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.order.service.impl;
 
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.exception.OrderNotFoundException;
 import com.nhnacademy.shoppingmall.order.repository.OrderRepository;
@@ -39,5 +40,19 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Order getOrderByOrderId(int orderId) {
         return orderRepository.findOrderByOrderId(orderId).orElse(null);
+    }
+
+    @Override
+    public Page<Order> findAllByUserId(int page, int pageSize, String userId) {
+        // page size는 1 이상이어야 함
+        if (pageSize < 1) {
+            throw new IllegalArgumentException("page 크기는 1 이상이어야 합니다: " + pageSize);
+        }
+
+        if (userRepository.countByUserId(userId) == 0) {
+            throw new UserNotFoundException(userId);
+        }
+
+        return orderRepository.findAllOrdersByUserId(page, pageSize, userId);
     }
 }
